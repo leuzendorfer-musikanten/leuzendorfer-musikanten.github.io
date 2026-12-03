@@ -25,23 +25,25 @@
 <script>
 (function(){
   var APP='https://script.google.com/macros/s/AKfycbynkNBl1cUMaRhpxOd9M8rl9x2rne20ddtvFwlAsSZsAjdu5gtveqSPU6FWrweCVCY9/exec';
-  var KEY='ldm-name';
-  function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
-  function set(n){try{n?localStorage.setItem(KEY,n):localStorage.removeItem(KEY)}catch(e){}}
-  var q=new URLSearchParams(location.search), name=q.get('ich')||get();
-  if(q.get('ich'))set(q.get('ich'));
+  function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function put(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+  var q=new URLSearchParams(location.search), name=q.get('ich')||get('ldm-name'), akey=q.get('k')||get('ldm-akey');
+  if(q.get('ich'))put('ldm-name',q.get('ich'));
+  if(q.get('k'))put('ldm-akey',q.get('k'));
   var standalone=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-  var p=new URLSearchParams();if(name)p.set('ich',name);p.set('w','1');if(standalone)p.set('app','1');
+  var p=new URLSearchParams();if(name)p.set('ich',name);if(akey)p.set('k',akey);p.set('w','1');if(standalone)p.set('app','1');
   var src=APP+'?'+p.toString();
   document.getElementById('direct').href=APP+(name?'?ich='+encodeURIComponent(name):'');
   var f=document.createElement('iframe');
   f.src=src;f.title='LdM Umfragen';f.allow='clipboard-write';
   document.body.appendChild(f);
-  /* Die App meldet den gewählten Namen, damit er beim nächsten Start schon ausgewählt ist */
+  /* Die App meldet den gewählten Namen (und ggf. den Admin-Schlüssel), damit beides beim nächsten Start schon da ist */
   addEventListener('message',function(e){
     if(!/(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname))return;
-    var d=e.data;if(d&&typeof d.ldmName==='string'){set(d.ldmName);
-      if(!standalone){var u=new URL(location.href);d.ldmName?u.searchParams.set('ich',d.ldmName):u.searchParams.delete('ich');history.replaceState(null,'',u)}}
+    var d=e.data||{},u=new URL(location.href);
+    if(typeof d.ldmName==='string'){put('ldm-name',d.ldmName);d.ldmName?u.searchParams.set('ich',d.ldmName):u.searchParams.delete('ich')}
+    if(typeof d.ldmKey==='string'){put('ldm-akey',d.ldmKey);d.ldmKey?u.searchParams.set('k',d.ldmKey):u.searchParams.delete('k')}
+    if(!standalone)history.replaceState(null,'',u);
   });
 })();
 </script>
