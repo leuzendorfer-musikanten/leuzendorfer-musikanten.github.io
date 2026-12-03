@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LdM Termintool</title>
-<meta name="apple-mobile-web-app-title" content="LdM Termintool">
+<meta name="apple-mobile-web-app-title" content="LdM Termine">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -30,7 +30,7 @@
 <div id="sp" role="status" aria-live="polite"><img src="logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Direkt öffnen</a></div>
 <script>
 (function(){
-  var SV='s3'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
+  var SV='s4'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
   var APP='https://script.google.com/macros/s/AKfycbynkNBl1cUMaRhpxOd9M8rl9x2rne20ddtvFwlAsSZsAjdu5gtveqSPU6FWrweCVCY9/exec';
   function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function put(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -50,10 +50,21 @@
   setTimeout(function(){document.getElementById('direct').hidden=false},15000);
   setTimeout(ready,30000);
   /* Die App meldet den gewählten Namen (und ggf. den Admin-Schlüssel), damit beides beim nächsten Start schon da ist */
+  /* Installation (Android/Chrome): Chrome meldet nur der Startseite, dass die App installiert werden kann.
+     Die Startseite merkt sich das und sagt es der App, die dann im Menü „App installieren“ anbietet. */
+  var instEvt=null,appWin=null;
+  function send(v){try{appWin&&appWin.postMessage({ldmInstall:v},'*')}catch(x){}}
+  function tellInstall(){if(instEvt)send('available')}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;tellInstall()});
+  addEventListener('appinstalled',function(){instEvt=null;send('done')});
   addEventListener('message',function(e){
     if(!/(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname))return;
     var d=e.data||{},u=new URL(location.href);
-    if(d.ldmReady)ready();
+    if(e.source)appWin=e.source;
+    if(d.ldmReady){ready();tellInstall()}
+    /* App möchte installiert werden (Android/Chrome): gemerkte Installationsabfrage zeigen */
+    if(d.ldmInstall&&instEvt){var ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(function(c){send(c.outcome==='accepted'?'done':'available');if(c.outcome!=='accepted')instEvt=ev}).catch(function(){send('failed')})}catch(x){send('failed')}}
+    else if(d.ldmInstall)send('failed');
     /* App meldet neue Version: Seite neu laden (höchstens einmal pro Minute, falls Google kurz noch die alte Version ausliefert) */
     if(d.ldmReload){var t=0;try{t=+sessionStorage.getItem('ldm-reload')||0}catch(x){}if(Date.now()-t>60000){try{sessionStorage.setItem('ldm-reload',String(Date.now()))}catch(x){}var r=new URL(location.href);r.searchParams.set('r',String(Date.now()));location.replace(r.toString())}}
     if(typeof d.ldmName==='string'){put('ldm-name',d.ldmName);d.ldmName?u.searchParams.set('ich',d.ldmName):u.searchParams.delete('ich')}
