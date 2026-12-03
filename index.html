@@ -53,6 +53,8 @@
     if(!/(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname))return;
     var d=e.data||{},u=new URL(location.href);
     if(d.ldmReady)ready();
+    /* App meldet neue Version: Seite neu laden (höchstens einmal pro Minute, falls Google kurz noch die alte Version ausliefert) */
+    if(d.ldmReload){var t=0;try{t=+sessionStorage.getItem('ldm-reload')||0}catch(x){}if(Date.now()-t>60000){try{sessionStorage.setItem('ldm-reload',String(Date.now()))}catch(x){}location.reload()}}
     if(typeof d.ldmName==='string'){put('ldm-name',d.ldmName);d.ldmName?u.searchParams.set('ich',d.ldmName):u.searchParams.delete('ich')}
     if(typeof d.ldmBand==='string'){put('ldm-band',d.ldmBand);d.ldmBand?u.searchParams.set('b',d.ldmBand):u.searchParams.delete('b')}
     if(typeof d.ldmTheme==='string')put('ldm-theme',d.ldmTheme);
