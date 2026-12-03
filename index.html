@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden}
@@ -30,7 +30,7 @@
 <div id="sp" role="status" aria-live="polite"><img src="logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Direkt öffnen</a></div>
 <script>
 (function(){
-  var SV='s2'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
+  var SV='s3'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
   var APP='https://script.google.com/macros/s/AKfycbynkNBl1cUMaRhpxOd9M8rl9x2rne20ddtvFwlAsSZsAjdu5gtveqSPU6FWrweCVCY9/exec';
   function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function put(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -64,5 +64,6 @@
   });
 })();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
 </body>
 </html>
