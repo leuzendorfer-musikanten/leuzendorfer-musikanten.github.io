@@ -1,6 +1,6 @@
 {
-  "name": "LdM Umfragen",
-  "short_name": "LdM Umfragen",
+  "name": "LdM Termintool",
+  "short_name": "LdM Termintool",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

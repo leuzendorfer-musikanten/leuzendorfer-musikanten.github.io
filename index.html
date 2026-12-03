@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LdM Umfragen</title>
-<meta name="apple-mobile-web-app-title" content="LdM Umfragen">
+<title>LdM Termintool</title>
+<meta name="apple-mobile-web-app-title" content="LdM Termintool">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -26,7 +26,7 @@
 </style>
 </head>
 <body>
-<!-- LdM Umfragen: Startseite mit App-Symbol. Bettet die Umfrage-App (Google Apps Script) ein. -->
+<!-- LdM Termintool: Startseite mit App-Symbol. Bettet das Termintool (Google Apps Script) ein. -->
 <div id="sp" role="status" aria-live="polite"><img src="logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Direkt öffnen</a></div>
 <script>
 (function(){
@@ -42,7 +42,7 @@
   var src=APP+'?'+p.toString();
   document.getElementById('direct').href=APP+(name?'?ich='+encodeURIComponent(name):'');
   var f=document.createElement('iframe');
-  f.src=src;f.title='LdM Umfragen';f.allow='clipboard-write';
+  f.src=src;f.title='LdM Termintool';f.allow='clipboard-write';
   document.body.appendChild(f);
   var sp=document.getElementById('sp');
   function ready(){if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(function(){sp.remove()},400)}
