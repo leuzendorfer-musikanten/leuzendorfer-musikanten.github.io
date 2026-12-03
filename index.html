@@ -9,19 +9,25 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1dXFR7doO3Lmpfxvi8bSumS0Vo2XEywzu=s180">
-<link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1dXFR7doO3Lmpfxvi8bSumS0Vo2XEywzu=s180">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden}
   iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;display:block;background:#000}
-  #fb{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
-  #fb a{color:#000;background:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+  /* Startbildschirm, bis die App gemeldet hat, dass sie fertig geladen ist */
+  #sp{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px;transition:opacity .35s ease}
+  #sp.out{opacity:0;pointer-events:none}
+  #sp img{width:min(78vw,420px);height:auto}
+  #sp .spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.18);border-top-color:#fff;border-radius:50%;animation:spin .9s linear infinite}
+  #sp p{margin:0;color:#9aa3a6;font-size:.9rem}
+  #sp a{color:#000;background:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+  @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <!-- LdM Umfragen: Startseite mit App-Symbol. Bettet die Umfrage-App (Google Apps Script) ein. -->
-<div id="fb"><div>Umfrage wird geladen …</div><a id="direct" href="#">Direkt öffnen</a></div>
+<div id="sp" role="status" aria-live="polite"><img src="logo.jpg" alt="Leuzendorfer Musikanten"><div class="spin"></div><p>Lädt …</p><a id="direct" href="#" hidden>Direkt öffnen</a></div>
 <script>
 (function(){
   var APP='https://script.google.com/macros/s/AKfycbynkNBl1cUMaRhpxOd9M8rl9x2rne20ddtvFwlAsSZsAjdu5gtveqSPU6FWrweCVCY9/exec';
@@ -37,10 +43,15 @@
   var f=document.createElement('iframe');
   f.src=src;f.title='LdM Umfragen';f.allow='clipboard-write';
   document.body.appendChild(f);
+  var sp=document.getElementById('sp');
+  function ready(){if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(function(){sp.remove()},400)}
+  setTimeout(function(){document.getElementById('direct').hidden=false},15000);
+  setTimeout(ready,30000);
   /* Die App meldet den gewählten Namen (und ggf. den Admin-Schlüssel), damit beides beim nächsten Start schon da ist */
   addEventListener('message',function(e){
     if(!/(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname))return;
     var d=e.data||{},u=new URL(location.href);
+    if(d.ldmReady)ready();
     if(typeof d.ldmName==='string'){put('ldm-name',d.ldmName);d.ldmName?u.searchParams.set('ich',d.ldmName):u.searchParams.delete('ich')}
     if(typeof d.ldmKey==='string'){put('ldm-akey',d.ldmKey);d.ldmKey?u.searchParams.set('k',d.ldmKey):u.searchParams.delete('k')}
     if(!standalone)history.replaceState(null,'',u);
