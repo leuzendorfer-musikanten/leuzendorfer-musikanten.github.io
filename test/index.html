@@ -26,10 +26,10 @@
 </head>
 <body>
 <!-- TEST-Hülle: wie die Startseite, aber auf die Test-Bereitstellung. Nur für Henner zum Testen neuer Versionen. -->
-<div id="sp" role="status" aria-live="polite"><img src="../logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Direkt öffnen</a></div>
+<div id="sp" role="status" aria-live="polite"><img src="../logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Lädt nicht? Hier tippen</a></div>
 <script>
 (function(){
-  var SV='s4-test'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
+  var SV='s5-test'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
   var APP='https://script.google.com/macros/s/AKfycbxvwJrs0Ms2w5PcJUCD03RIBEYpVYaN7KvQ52D0EHMmrNDdDdLD-4d6SRQa0pJ75eZ9/exec';
   function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function put(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -46,7 +46,7 @@
   document.body.appendChild(f);
   var sp=document.getElementById('sp');
   function ready(){if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(function(){sp.remove()},400)}
-  setTimeout(function(){document.getElementById('direct').hidden=false},15000);
+  setTimeout(function(){document.getElementById('direct').hidden=false},10000);
   setTimeout(ready,30000);
   /* Die App meldet den gewählten Namen (und ggf. den Admin-Schlüssel), damit beides beim nächsten Start schon da ist */
   /* Installation (Android/Chrome): Chrome meldet nur der Startseite, dass die App installiert werden kann.
