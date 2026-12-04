@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LdM TEST</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden}
+  iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;display:block;background:#000}
+  /* Startbildschirm, bis die App gemeldet hat, dass sie fertig geladen ist */
+  #sp{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px;transition:opacity .35s ease}
+  #sp.out{opacity:0;pointer-events:none}
+  #sp img{width:min(78vw,420px);height:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 62%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 62%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect;animation:logoTurn 2.6s ease-in-out infinite}
+  #sp .spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.18);border-top-color:#fff;border-radius:50%;animation:spin .9s linear infinite}
+  #sp p{margin:0;color:#9aa3a6;font-size:.9rem}
+  #sp a{color:#000;background:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+  @keyframes logoTurn{0%,30%{transform:perspective(900px) rotateY(0)}80%,100%{transform:perspective(900px) rotateY(360deg)}}
+</style>
+</head>
+<body>
+<!-- TEST-Hülle: wie die Startseite, aber auf die Test-Bereitstellung. Nur für Henner zum Testen neuer Versionen. -->
+<div id="sp" role="status" aria-live="polite"><img src="../logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Direkt öffnen</a></div>
+<script>
+(function(){
+  var SV='s4-test'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
+  var APP='https://script.google.com/macros/s/AKfycbxvwJrs0Ms2w5PcJUCD03RIBEYpVYaN7KvQ52D0EHMmrNDdDdLD-4d6SRQa0pJ75eZ9/exec';
+  function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function put(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+  var q=new URLSearchParams(location.search), name=q.get('ich')||get('ldm-name'), akey=q.get('k')||get('ldm-akey'), band=q.get('b')||get('ldm-band'), theme=get('ldm-theme');
+  if(q.get('ich'))put('ldm-name',q.get('ich'));
+  if(q.get('k'))put('ldm-akey',q.get('k'));
+  if(q.get('b'))put('ldm-band',q.get('b'));
+  var standalone=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  var p=new URLSearchParams();if(name)p.set('ich',name);if(akey)p.set('k',akey);if(band)p.set('b',band);if(theme)p.set('t',theme);p.set('w','1');p.set('sv',SV);if(standalone)p.set('app','1');
+  var src=APP+'?'+p.toString();
+  document.getElementById('direct').href=APP+(name?'?ich='+encodeURIComponent(name):'');
+  var f=document.createElement('iframe');
+  f.src=src;f.title='LdM Termintool';f.allow='clipboard-write';
+  document.body.appendChild(f);
+  var sp=document.getElementById('sp');
+  function ready(){if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(function(){sp.remove()},400)}
+  setTimeout(function(){document.getElementById('direct').hidden=false},15000);
+  setTimeout(ready,30000);
+  /* Die App meldet den gewählten Namen (und ggf. den Admin-Schlüssel), damit beides beim nächsten Start schon da ist */
+  /* Installation (Android/Chrome): Chrome meldet nur der Startseite, dass die App installiert werden kann.
+     Die Startseite merkt sich das und sagt es der App, die dann im Menü „App installieren“ anbietet. */
+  var instEvt=null,appWin=null;
+  function send(v){try{appWin&&appWin.postMessage({ldmInstall:v},'*')}catch(x){}}
+  function tellInstall(){if(instEvt)send('available')}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEvt=e;tellInstall()});
+  addEventListener('appinstalled',function(){instEvt=null;send('done')});
+  addEventListener('message',function(e){
+    if(!/(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname))return;
+    var d=e.data||{},u=new URL(location.href);
+    if(e.source)appWin=e.source;
+    if(d.ldmReady){ready();tellInstall()}
+    /* App möchte installiert werden (Android/Chrome): gemerkte Installationsabfrage zeigen */
+    if(d.ldmInstall&&instEvt){var ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(function(c){send(c.outcome==='accepted'?'done':'available');if(c.outcome!=='accepted')instEvt=ev}).catch(function(){send('failed')})}catch(x){send('failed')}}
+    else if(d.ldmInstall)send('failed');
+    /* App meldet neue Version: Seite neu laden (höchstens einmal pro Minute, falls Google kurz noch die alte Version ausliefert) */
+    if(d.ldmReload){var t=0;try{t=+sessionStorage.getItem('ldm-reload')||0}catch(x){}if(Date.now()-t>60000){try{sessionStorage.setItem('ldm-reload',String(Date.now()))}catch(x){}var r=new URL(location.href);r.searchParams.set('r',String(Date.now()));location.replace(r.toString())}}
+    if(typeof d.ldmName==='string'){put('ldm-name',d.ldmName);d.ldmName?u.searchParams.set('ich',d.ldmName):u.searchParams.delete('ich')}
+    if(typeof d.ldmBand==='string'){put('ldm-band',d.ldmBand);d.ldmBand?u.searchParams.set('b',d.ldmBand):u.searchParams.delete('b')}
+    if(typeof d.ldmTheme==='string')put('ldm-theme',d.ldmTheme);
+    if(typeof d.ldmKey==='string'){put('ldm-akey',d.ldmKey);d.ldmKey?u.searchParams.set('k',d.ldmKey):u.searchParams.delete('k')}
+    if(!standalone)history.replaceState(null,'',u);
+  });
+})();
+</script>
+</body>
+</html>
