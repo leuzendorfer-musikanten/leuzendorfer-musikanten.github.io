@@ -29,16 +29,17 @@
 <div id="sp" role="status" aria-live="polite"><img src="../logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Lädt nicht? Hier tippen</a></div>
 <script>
 (function(){
-  var SV='s5-test'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
+  var SV='s6-test'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
   var APP='https://script.google.com/macros/s/AKfycbxvwJrs0Ms2w5PcJUCD03RIBEYpVYaN7KvQ52D0EHMmrNDdDdLD-4d6SRQa0pJ75eZ9/exec';
   function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function put(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
-  var q=new URLSearchParams(location.search), name=q.get('ich')||get('ldm-name'), akey=q.get('k')||get('ldm-akey'), band=q.get('b')||get('ldm-band'), theme=get('ldm-theme');
+  var q=new URLSearchParams(location.search), name=q.get('ich')||get('ldm-name'), akey=q.get('k')||get('ldm-akey'), band=q.get('b')||get('ldm-band'), me=q.get('m')||get('ldm-me'), theme=get('ldm-theme');
   if(q.get('ich'))put('ldm-name',q.get('ich'));
   if(q.get('k'))put('ldm-akey',q.get('k'));
   if(q.get('b'))put('ldm-band',q.get('b'));
+  if(q.get('m'))put('ldm-me',q.get('m'));
   var standalone=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-  var p=new URLSearchParams();if(name)p.set('ich',name);if(akey)p.set('k',akey);if(band)p.set('b',band);if(theme)p.set('t',theme);p.set('w','1');p.set('sv',SV);if(standalone)p.set('app','1');
+  var p=new URLSearchParams();if(name)p.set('ich',name);if(akey)p.set('k',akey);if(band)p.set('b',band);if(me)p.set('m',me);if(theme)p.set('t',theme);p.set('w','1');p.set('sv',SV);if(standalone)p.set('app','1');
   var src=APP+'?'+p.toString();
   document.getElementById('direct').href=APP+(name?'?ich='+encodeURIComponent(name):'');
   var f=document.createElement('iframe');
@@ -67,6 +68,8 @@
     /* App meldet neue Version: Seite neu laden (höchstens einmal pro Minute, falls Google kurz noch die alte Version ausliefert) */
     if(d.ldmReload){var t=0;try{t=+sessionStorage.getItem('ldm-reload')||0}catch(x){}if(Date.now()-t>60000){try{sessionStorage.setItem('ldm-reload',String(Date.now()))}catch(x){}var r=new URL(location.href);r.searchParams.set('r',String(Date.now()));location.replace(r.toString())}}
     if(typeof d.ldmName==='string'){put('ldm-name',d.ldmName);d.ldmName?u.searchParams.set('ich',d.ldmName):u.searchParams.delete('ich')}
+    /* persönlicher Code (ab v0.5.0): Token des Geräts für den gewählten Namen */
+    if(typeof d.ldmMe==='string'){put('ldm-me',d.ldmMe);d.ldmMe?u.searchParams.set('m',d.ldmMe):u.searchParams.delete('m')}
     if(typeof d.ldmBand==='string'){put('ldm-band',d.ldmBand);d.ldmBand?u.searchParams.set('b',d.ldmBand):u.searchParams.delete('b')}
     if(typeof d.ldmTheme==='string')put('ldm-theme',d.ldmTheme);
     if(typeof d.ldmKey==='string'){put('ldm-akey',d.ldmKey);d.ldmKey?u.searchParams.set('k',d.ldmKey):u.searchParams.delete('k')}
