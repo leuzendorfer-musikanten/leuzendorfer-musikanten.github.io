@@ -29,7 +29,7 @@
 <div id="sp" role="status" aria-live="polite"><img src="../logo.jpg" alt="Leuzendorfer Musikanten"><p>Lädt …</p><a id="direct" href="#" hidden>Lädt nicht? Hier tippen</a></div>
 <script>
 (function(){
-  var SV='s6-test'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
+  var SV='s7-test'; /* Version der Startseite – bei jeder Änderung hochzählen, die App zeigt sie unten an */
   var APP='https://script.google.com/macros/s/AKfycbxvwJrs0Ms2w5PcJUCD03RIBEYpVYaN7KvQ52D0EHMmrNDdDdLD-4d6SRQa0pJ75eZ9/exec';
   function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function put(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
@@ -39,8 +39,9 @@
   if(q.get('b'))put('ldm-band',q.get('b'));
   if(q.get('m'))put('ldm-me',q.get('m'));
   var standalone=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-  var p=new URLSearchParams();if(name)p.set('ich',name);if(akey)p.set('k',akey);if(band)p.set('b',band);if(me)p.set('m',me);if(theme)p.set('t',theme);p.set('w','1');p.set('sv',SV);if(standalone)p.set('app','1');
+  var p=new URLSearchParams();if(name)p.set('ich',name);if(akey)p.set('k',akey);if(band)p.set('b',band);if(me)p.set('m',me);if(q.get('u'))p.set('u',q.get('u')); /* Direktlink zu einer Umfrage (nicht merken) */if(theme)p.set('t',theme);p.set('w','1');p.set('sv',SV);if(standalone)p.set('app','1');
   var src=APP+'?'+p.toString();
+  if(q.get('u')){try{var cu=new URL(location.href);cu.searchParams.delete('u');history.replaceState(null,'',cu)}catch(x){}}
   document.getElementById('direct').href=APP+(name?'?ich='+encodeURIComponent(name):'');
   var f=document.createElement('iframe');
   f.src=src;f.title='LdM Termintool';f.allow='clipboard-write';
